@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bhiv-biotech-drug-discovery"
+version = "1.0.0"
+description = "TB Drug Discovery Candidate Intelligence Pipeline"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+test = [
+    "jsonschema>=4.23.0",
+]
+
+[tool.setuptools]
+py-modules = [
+    "calculate_completeness",
+    "calculate_scores",
+    "calculate_scores_v2",
+    "candidate_provenance",
+    "drug_discovery_pipeline",
+    "external_api_client",
+    "generate_comparison",
+    "pipeline_api",
+]
