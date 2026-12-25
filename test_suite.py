@@ -368,6 +368,40 @@ def test_18_external_api_client():
 
 
 # ---------------------------------------------------------------------------
+# TEST-19  v2 scoring produces COMPLETE total for valid synthetic fixture
+# (Aryan Sawant clarification, 25 Dec 2026: fixture-only; never used for real records)
+# ---------------------------------------------------------------------------
+def test_19_v2_scores_complete_synthetic_candidate():
+    sys.path.insert(0, BASE_DIR)
+    try:
+        import calculate_scores_v2 as sv2
+        fixture_values = [1, 2, 3, 4, 5, 4, 3, 2]
+        score_inputs = dict(zip(sv2.SCORE_FIELDS, fixture_values))
+        expected_total = sum(fixture_values)
+        synthetic_record = {
+            "candidate_id": "SYNTH-COMPLETE-1",
+            "compound": {"name": "Synthetic Test Fixture"},
+            "score": {"score_inputs": score_inputs},
+        }
+        scored = sv2.calculate_score(synthetic_record)
+        passed = (
+            scored["score_status"] == "COMPLETE"
+            and scored["missing_inputs"] == []
+            and scored["total"] is not None
+            and isinstance(scored["total"], int)
+            and not isinstance(scored["total"], bool)
+            and scored["total"] == expected_total
+        )
+        result(
+            "TEST-19 v2 scoring completes for synthetic candidate with all 8 valid inputs",
+            passed,
+            f"status: {scored['score_status']}, total: {scored['total']}, missing: {scored['missing_inputs']}",
+        )
+    except Exception as exc:
+        result("TEST-19 v2 scoring completes for synthetic candidate with all 8 valid inputs", False, str(exc))
+
+
+# ---------------------------------------------------------------------------
 # MAIN
 # ---------------------------------------------------------------------------
 def main():
@@ -394,6 +428,7 @@ def main():
     test_16_module_modularity()
     test_17_pipeline_api_functions()
     test_18_external_api_client()
+    test_19_v2_scores_complete_synthetic_candidate()
 
     print()
     print("=" * 60)
