@@ -241,7 +241,9 @@ def test_12_deterministic_tie_handling():
 
 
 # ---------------------------------------------------------------------------
-# TEST-13  v2 scoring produces 10 COMPLETE candidates with full rankings
+# TEST-13  v2 scoring marks all 10 current records INCOMPLETE (DEF-004 deferred)
+# Approved Option A (Aman Pal, 25 Dec 2026): assert no fabricated totals while
+# traceable score.score_inputs, 80-row evidence mapping, and 0-5 rubric remain pending.
 # ---------------------------------------------------------------------------
 def test_13_v2_scores_real_records():
     sys.path.insert(0, BASE_DIR)
@@ -249,13 +251,27 @@ def test_13_v2_scores_real_records():
         import calculate_scores_v2 as sv2
         records = sv2.load_records()
         results = sv2.create_comparison_results(records)
-        complete_count = sum(1 for r in results if r["score"]["score_status"] == "COMPLETE")
-        top_cand = results[0]["candidate_id"] if results else ""
-        passed = (len(results) == EXPECTED_CANDIDATES and complete_count == EXPECTED_CANDIDATES and top_cand == "C-002")
-        result("TEST-13 v2 scoring produces 10 COMPLETE ranked candidates", passed,
-               f"complete: {complete_count}, top: {top_cand}")
+        all_incomplete_null = all(
+            r["score"]["score_status"] == "INCOMPLETE" and r["score"]["total"] is None
+            for r in results
+        )
+        passed = (
+            len(records) == EXPECTED_CANDIDATES
+            and len(results) == EXPECTED_CANDIDATES
+            and all_incomplete_null
+        )
+        invalid_ids = [
+            r.get("candidate_id", "UNKNOWN")
+            for r in results
+            if not (r["score"]["score_status"] == "INCOMPLETE" and r["score"]["total"] is None)
+        ]
+        result(
+            "TEST-13 v2 scoring keeps all 10 incomplete records INCOMPLETE with null totals (DEF-004 deferred)",
+            passed,
+            f"records: {len(records)}, results: {len(results)}, invalid: {invalid_ids}",
+        )
     except Exception as exc:
-        result("TEST-13 v2 scoring produces 10 COMPLETE ranked candidates", False, str(exc))
+        result("TEST-13 v2 scoring keeps all 10 incomplete records INCOMPLETE with null totals (DEF-004 deferred)", False, str(exc))
 
 
 # ---------------------------------------------------------------------------
