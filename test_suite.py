@@ -241,7 +241,9 @@ def test_12_deterministic_tie_handling():
 
 
 # ---------------------------------------------------------------------------
-# TEST-13  v2 scoring produces 10 COMPLETE candidates with full rankings
+# TEST-13  v2 scoring marks all 10 current records INCOMPLETE (DEF-004 deferred)
+# Approved Option A (Aman Pal, 25 Dec 2026): assert no fabricated totals while
+# traceable score.score_inputs, 80-row evidence mapping, and 0-5 rubric remain pending.
 # ---------------------------------------------------------------------------
 def test_13_v2_scores_real_records():
     sys.path.insert(0, BASE_DIR)
@@ -249,13 +251,27 @@ def test_13_v2_scores_real_records():
         import calculate_scores_v2 as sv2
         records = sv2.load_records()
         results = sv2.create_comparison_results(records)
-        complete_count = sum(1 for r in results if r["score"]["score_status"] == "COMPLETE")
-        top_cand = results[0]["candidate_id"] if results else ""
-        passed = (len(results) == EXPECTED_CANDIDATES and complete_count == EXPECTED_CANDIDATES and top_cand == "C-002")
-        result("TEST-13 v2 scoring produces 10 COMPLETE ranked candidates", passed,
-               f"complete: {complete_count}, top: {top_cand}")
+        all_incomplete_null = all(
+            r["score"]["score_status"] == "INCOMPLETE" and r["score"]["total"] is None
+            for r in results
+        )
+        passed = (
+            len(records) == EXPECTED_CANDIDATES
+            and len(results) == EXPECTED_CANDIDATES
+            and all_incomplete_null
+        )
+        invalid_ids = [
+            r.get("candidate_id", "UNKNOWN")
+            for r in results
+            if not (r["score"]["score_status"] == "INCOMPLETE" and r["score"]["total"] is None)
+        ]
+        result(
+            "TEST-13 v2 scoring keeps all 10 incomplete records INCOMPLETE with null totals (DEF-004 deferred)",
+            passed,
+            f"records: {len(records)}, results: {len(results)}, invalid: {invalid_ids}",
+        )
     except Exception as exc:
-        result("TEST-13 v2 scoring produces 10 COMPLETE ranked candidates", False, str(exc))
+        result("TEST-13 v2 scoring keeps all 10 incomplete records INCOMPLETE with null totals (DEF-004 deferred)", False, str(exc))
 
 
 # ---------------------------------------------------------------------------
@@ -352,6 +368,40 @@ def test_18_external_api_client():
 
 
 # ---------------------------------------------------------------------------
+# TEST-19  v2 scoring produces COMPLETE total for valid synthetic fixture
+# (Aryan Sawant clarification, 25 Dec 2026: fixture-only; never used for real records)
+# ---------------------------------------------------------------------------
+def test_19_v2_scores_complete_synthetic_candidate():
+    sys.path.insert(0, BASE_DIR)
+    try:
+        import calculate_scores_v2 as sv2
+        fixture_values = [1, 2, 3, 4, 5, 4, 3, 2]
+        score_inputs = dict(zip(sv2.SCORE_FIELDS, fixture_values))
+        expected_total = sum(fixture_values)
+        synthetic_record = {
+            "candidate_id": "SYNTH-COMPLETE-1",
+            "compound": {"name": "Synthetic Test Fixture"},
+            "score": {"score_inputs": score_inputs},
+        }
+        scored = sv2.calculate_score(synthetic_record)
+        passed = (
+            scored["score_status"] == "COMPLETE"
+            and scored["missing_inputs"] == []
+            and scored["total"] is not None
+            and isinstance(scored["total"], int)
+            and not isinstance(scored["total"], bool)
+            and scored["total"] == expected_total
+        )
+        result(
+            "TEST-19 v2 scoring completes for synthetic candidate with all 8 valid inputs",
+            passed,
+            f"status: {scored['score_status']}, total: {scored['total']}, missing: {scored['missing_inputs']}",
+        )
+    except Exception as exc:
+        result("TEST-19 v2 scoring completes for synthetic candidate with all 8 valid inputs", False, str(exc))
+
+
+# ---------------------------------------------------------------------------
 # MAIN
 # ---------------------------------------------------------------------------
 def main():
@@ -378,6 +428,7 @@ def main():
     test_16_module_modularity()
     test_17_pipeline_api_functions()
     test_18_external_api_client()
+    test_19_v2_scores_complete_synthetic_candidate()
 
     print()
     print("=" * 60)
