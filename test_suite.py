@@ -402,6 +402,55 @@ def test_19_v2_scores_complete_synthetic_candidate():
 
 
 # ---------------------------------------------------------------------------
+# TEST-20  Provenance generation must not inject historical score inputs
+# ---------------------------------------------------------------------------
+def test_20_provenance_does_not_inject_legacy_scores():
+    sys.path.insert(0, BASE_DIR)
+    try:
+        import candidate_provenance as cp
+
+        records = cp.load_records()
+        generated = cp.build_provenance_records(records)
+
+        # Independently supplied score inputs must be preserved.
+        independent_score = {
+            "score_inputs": {field: 1 for field in cp.SCORE_FIELDS}
+        }
+        supplied_record = {
+            "candidate_id": "C-TEST",
+            "score": independent_score
+        }
+        preserved_record = cp.add_provenance(supplied_record)
+
+        passed = (
+            len(generated) == EXPECTED_CANDIDATES
+            and all(
+                not record.get("score", {}).get("score_inputs")
+                for record in generated
+            )
+            and all(
+                "score" not in record.get("provenance", {}).get(
+                    "derived_fields", []
+                )
+                for record in generated
+            )
+            and preserved_record.get("score") == independent_score
+        )
+
+        result(
+            "TEST-20 provenance does not inject legacy scores into real candidates",
+            passed,
+            f"generated records: {len(generated)}"
+        )
+    except Exception as exc:
+        result(
+            "TEST-20 provenance does not inject legacy scores into real candidates",
+            False,
+            str(exc)
+        )
+
+
+# ---------------------------------------------------------------------------
 # MAIN
 # ---------------------------------------------------------------------------
 def main():
@@ -429,6 +478,7 @@ def main():
     test_17_pipeline_api_functions()
     test_18_external_api_client()
     test_19_v2_scores_complete_synthetic_candidate()
+    test_20_provenance_does_not_inject_legacy_scores()
 
     print()
     print("=" * 60)

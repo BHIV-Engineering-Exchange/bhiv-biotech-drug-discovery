@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "TBCandidateRecord",
-  "description": "Schema for canonical TB drug discovery candidate records with provenance and score inputs",
+  "description": "Schema for canonical TB candidate records with provenance. Optional score inputs must be independently supported and must not be generated from historical legacy values.",
   "type": "object",
   "required": [
     "candidate_id",
