@@ -1,68 +1,121 @@
-# DEF-004 Legacy Score Injection Remediation ? Verification Report
+# DEF-004 Legacy Score Injection — Verification Report
 
-## 1. Repository baseline
+## 1. Verification Details
 
-- Repository: BHIV Biotech Drug Discovery
-- Baseline branch: main
-- Baseline commit: a6368d477dddcefaa360c707acfdb509d5009766
-- Verification date: 2026-12-26
-- Verification environment: Python 3.10.8
-- Verification scope: Local repository inspection clone
+- **Project:** BHIV Biotech Drug Discovery
+- **Issue:** DEF-004 — Legacy Score Injection
+- **Verification date:** 26 December 2026
+- **Repository:** BHIV Biotech Drug Discovery
+- **Baseline branch:** `main`
+- **Baseline commit:** `a6368d477dddcefaa360c707acfdb509d5009766`
+- **Verification environment:** Python 3.10.8
+- **Verification scope:** Local repository inspection and automated testing
 
-## 2. Changes made
+## 2. Changes Made
 
-Three implementation files were modified. This verification report is an additional documentation artifact.
+Three implementation files were modified, and this verification report was added.
 
-1. `candidate_provenance.py`
-   - Renamed historical score mapping to `LEGACY_HISTORICAL_SCORES`.
-   - Removed automatic injection of historical scores during provenance mapping.
-   - Removed `score` from provenance derived fields.
-   - Preserved independently supplied score inputs.
+### 2.1 `candidate_provenance.py`
 
-2. `schema/candidate_record.schema.json`
-   - Clarified that optional score inputs must be independently supported.
-   - Preserved the optional nature of the score field.
+- Renamed historical score mapping to `LEGACY_HISTORICAL_SCORES`.
+- Retained historical values for audit and reference purposes only.
+- Removed automatic injection of historical scores into candidate records during provenance mapping.
+- Preserved independently supplied score inputs.
+- Removed `score` from provenance `derived_fields`.
+- Updated the transformation description to clarify that provenance mapping does not generate scoring inputs.
 
-3. `test_suite.py`
-   - Added TEST-20.
-   - Verified no historical score injection into real candidate records.
-   - Verified independently supplied score inputs are preserved.
+### 2.2 `schema/candidate_record.schema.json`
 
-## 3. Verification results
+- Updated the score-field description.
+- Clarified that optional score inputs must be independently supported.
+- Explicitly stated that historical legacy values must not be used to generate operational scoring inputs.
+- Preserved the optional nature of the score field.
 
-- Automated tests: 20/20 passed.
-- Schema JSON parsing: PASS.
-- Schema score field remains optional: PASS.
-- Generated provenance records: 10.
-- Generated records containing automatically injected score inputs: 0.
-- Generated records containing provenance: 10.
-- Original candidate JSON files unchanged: PASS.
-- Git diff whitespace check: PASS.
+### 2.3 `test_suite.py`
 
-## 4. DEF-004 status
+- Added TEST-20: `test_20_provenance_does_not_inject_legacy_scores()`.
+- Verified that provenance generation does not automatically inject historical scores into real candidate records.
+- Verified that generated records do not contain automatically created score inputs.
+- Verified that independently supplied score inputs are preserved.
+- Verified that `score` is not included in provenance `derived_fields`.
 
-DEF-004 remains DEFERRED.
+## 3. Verification Results
 
-This remediation prevents historical manually assigned values from being automatically inserted as operational scoring inputs.
+The following checks were completed locally.
 
-It does not establish:
+| Verification | Result |
+|---|---|
+| Automated test suite | PASS — 20/20 |
+| Schema JSON parsing | PASS |
+| Score field remains optional | PASS |
+| Provenance record generation | PASS — 10 records |
+| Automatic legacy score injection | PASS — 0 records injected |
+| Generated records containing provenance | PASS — 10 records |
+| Original candidate JSON files unchanged | PASS |
+| Git whitespace validation | PASS |
+
+### Test outcome
+
+- Total automated tests: 20
+- Passed: 20
+- Failed: 0
+
+TEST-20 specifically verifies that historical score values are not automatically inserted into candidate records during provenance generation.
+
+## 4. GitHub Actions Verification
+
+The repository CI workflow uses Python 3.12.
+
+GitHub Actions validation for Pull Request #4 completed successfully.
+
+- Workflow job: `python-tests`
+- Result: **PASSED**
+- All displayed workflow steps completed successfully.
+
+### CI warning
+
+GitHub Actions reported one non-blocking warning:
+
+- `actions/checkout@v4` targets Node.js 20.
+- `actions/setup-python@v5` targets Node.js 20.
+- GitHub is deprecating Node.js 20 and forcing these actions to run on Node.js 24.
+
+This warning did not cause the Python test workflow to fail. It is recorded as a separate CI-maintenance consideration.
+
+## 5. DEF-004 Status and Limitations
+
+**DEF-004 remains DEFERRED.**
+
+This remediation addresses automatic legacy score injection during provenance mapping. It does not establish:
+
 - Approval of the 0 to 5 scoring rubric.
 - Verification of the 80 candidate-dimension evidence mappings.
 - Scientific validation of candidate scores.
 - Production BIQOS integration.
+- Independent validation of all historical scoring values.
 
 Real candidate scoring must remain incomplete until the required evidence and approval conditions are satisfied.
 
-## 5. Limitations
+Historical manually assigned scores must not be treated as independently verified operational scoring inputs.
 
-Testing was performed locally using Python 3.10.8.
+## 6. Repository and Pull Request Status
 
-The repository CI workflow uses Python 3.12. GitHub Actions validation on that environment has not yet been established by this report.
+- Remediation commit: `42a7462`
+- Feature branch: `fix/def004-prevent-legacy-score-injection`
+- Pull Request: #4
+- Pull Request status: Open
+- Merge status: Not merged into `main`
 
-The remediation was committed as 42a7462 and pushed to the feature branch fix/def004-prevent-legacy-score-injection. Pull Request #4 is open for review. The changes have not been merged into main.
+The remediation and verification report have been committed and pushed to the feature branch.
 
-## 6. Conclusion
+## 7. Conclusion
 
 The local remediation passed all 20 automated tests and the additional provenance integrity checks.
 
-The changes are ready for further review, subject to CI validation and reviewer approval.
+GitHub Actions validation also passed through the `python-tests` job. One non-blocking Node.js deprecation warning was reported.
+
+The changes prevent historical legacy scores from being automatically inserted as operational scoring inputs during provenance mapping.
+
+DEF-004 remains deferred pending completion of the required evidence mapping, scoring rubric approval, and outstanding review conditions.
+
+The implementation is submitted for further review and approval. Production BIQOS integration and scientific validation are not claimed by this verification.
