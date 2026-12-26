@@ -46,7 +46,7 @@ DEF-004 remains DEFERRED.
 This remediation prevents historical manually assigned values from being automatically inserted as operational scoring inputs.
 
 It does not establish:
-- Approval of the 0–5 scoring rubric.
+- Approval of the 0 to 5 scoring rubric.
 - Verification of the 80 candidate-dimension evidence mappings.
 - Scientific validation of candidate scores.
 - Production BIQOS integration.
@@ -59,7 +59,7 @@ Testing was performed locally using Python 3.10.8.
 
 The repository CI workflow uses Python 3.12. GitHub Actions validation on that environment has not yet been established by this report.
 
-The changes are local and uncommitted. No remote branch or pull request has been updated.
+The remediation was committed as 42a7462 and pushed to the feature branch fix/def004-prevent-legacy-score-injection. Pull Request #4 is open for review. The changes have not been merged into main.
 
 ## 6. Conclusion
 
