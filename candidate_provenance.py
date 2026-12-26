@@ -21,7 +21,9 @@ SCORE_FIELDS = [
     "evidence_completeness"
 ]
 
-CANDIDATE_SCORES = {
+# Historical values retained for audit reference only.
+# These values must never be used as operational scoring inputs.
+LEGACY_HISTORICAL_SCORES = {
     "C-001": [5, 5, 1, 1, 5, 4, 5, 4],
     "C-002": [5, 5, 4, 2, 5, 3, 5, 5],
     "C-003": [5, 4, 1, 1, 5, 3, 5, 4],
@@ -138,12 +140,6 @@ def add_provenance(record):
 
     record = dict(record)
 
-    cid = record.get("candidate_id")
-    if "score" not in record and cid in CANDIDATE_SCORES:
-        record["score"] = {
-            "score_inputs": dict(zip(SCORE_FIELDS, CANDIDATE_SCORES[cid]))
-        }
-
     record["provenance"] = {
         "record_source": "candidate_compounds.csv",
         "schema_version": SCHEMA_VERSION,
@@ -151,12 +147,11 @@ def add_provenance(record):
             "Mapped the original 17-field candidate "
             "registry into the version 1 canonical "
             "candidate structure while preserving "
-            "source evidence separately from derived "
-            "comparison and score fields."
+            "source evidence and provenance. No scoring "
+            "inputs are generated during provenance mapping."
         ),
         "derived_fields": [
             "derived_comparison",
-            "score",
             "interpretation"
         ]
     }
