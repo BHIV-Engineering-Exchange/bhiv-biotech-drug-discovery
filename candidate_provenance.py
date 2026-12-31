@@ -343,7 +343,6 @@ def test_derived_fields(records):
 
     expected_fields = [
         "derived_comparison",
-        "score",
         "interpretation"
     ]
 
@@ -358,6 +357,16 @@ def test_derived_fields(records):
             "derived_fields",
             []
         )
+
+        if "score" in derived_fields:
+
+            passed = False
+
+            print(
+                "FAIL:",
+                record.get("candidate_id"),
+                "unexpected derived field: score"
+            )
 
         for field in expected_fields:
 
